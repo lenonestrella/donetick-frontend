@@ -1,0 +1,9 @@
+{
+  "notifications": {
+    "email": {
+      "option": "Email",
+      "sentTo": "Notifications will be sent to {{email}}, your account email.",
+      "noEmail": "Your account has no email address, so Email notifications are not available."
+    }
+  }
+}

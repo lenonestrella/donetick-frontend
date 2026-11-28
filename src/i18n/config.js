@@ -40,6 +40,7 @@ i18n
       'timer',
       'points',
       'rewards',
+      'fork',
     ],
     defaultNS: 'common',
 

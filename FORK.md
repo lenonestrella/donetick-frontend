@@ -58,6 +58,27 @@ Section template:
   two app-code fixes if upstream fixes them differently.
 - Commits: `9c71acb`, `41b5501`.
 
+## Email notification channel
+
+- **Purpose**: offer **Email** in Settings → Notification integrations → Service, backed by the backend fork's
+  email channel (backend `FORK.md` → Email notifications).
+- **Flag**: runtime, from the backend: `emailNotifications` in `GET /api/v1/fork/features`, which follows
+  `DT_FORK_EMAIL_NOTIFICATIONS` on the server. Any error (older backend, offline) counts as off. The option is
+  also hidden for users without an email address. Off → the screen is exactly upstream's.
+- **Fork-owned files**: `src/fork/notifications/emailChannel.js` (`EMAIL_TARGET_TYPE = '100'`,
+  `readForkFeatures`, `canPickEmail`), `src/fork/notifications/EmailChannelSettings.jsx` (`EmailChannelOption`,
+  `EmailTargetInfo`), `src/fork/queries/useForkFeatures.js`, `public/locales/en/fork.json` (English only),
+  `tests/fork-email-channel.test.mjs`.
+- **Upstream files touched**:
+  - `src/views/Settings/NotificationIntegrationsSettings.jsx`: one import, `<EmailChannelOption />` as the last
+    child of the Service `Select`, and `<EmailTargetInfo target={target} />` after the Webhooks links line.
+    `save()` is unchanged: it sends `type: 100`, and the server replaces the target with the account email.
+  - `src/i18n/config.js`: `'fork'` added to `ns`. Shared by any future fork strings; keep it once.
+- **Merge notes**: if upstream rewrites this screen, re-add both components (the unit test
+  `fork-email-channel.test.mjs` fails if either is missing or the option leaves the `Select`). If upstream adds a
+  channel with value `'100'`, change the backend and `EMAIL_TARGET_TYPE` together. If the flag is turned off
+  while a user has Email saved, the Select shows empty until they pick another service (accepted).
+
 ## Claude guidance files
 
 - **Purpose**: instructions for Claude Code on working in this fork.

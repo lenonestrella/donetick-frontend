@@ -16,6 +16,11 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import {
+  EmailChannelOption,
+  EmailTargetInfo,
+} from '@/fork/notifications/EmailChannelSettings'
+
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { UpdateNotificationTarget } from '../../utils/Fetcher'
@@ -141,6 +146,7 @@ const NotificationIntegrationsSettings = () => {
                   <Option value='1'>{t('notifications.targetTelegram')}</Option>
                   <Option value='2'>{t('notifications.targetPushover')}</Option>
                   <Option value='3'>{t('notifications.targetWebhooks')}</Option>
+                  <EmailChannelOption />
                 </Select>
               </FormControl>
               {target === '1' && (
@@ -157,6 +163,7 @@ const NotificationIntegrationsSettings = () => {
                 </Typography>
               )}
               {target === '3' && <SettingsLinks ids={['webhooks']} />}
+              <EmailTargetInfo target={target} />
               {(target === '1' || target === '2') && (
                 <FormControl error={Boolean(error)} disabled={saving}>
                   <FormLabel>
