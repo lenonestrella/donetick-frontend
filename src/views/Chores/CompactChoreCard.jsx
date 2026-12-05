@@ -13,6 +13,7 @@ import {
 import { Box, Checkbox, Chip, IconButton, Typography } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
+import ChoreLevelChip from '../../components/ChoreLevelChip'
 import ExternalLinkChip from '../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
@@ -23,6 +24,7 @@ import {
   getDueDateChipText,
   getRecurrentChipText,
 } from '../../utils/ChoreCardHelpers.jsx'
+import { levelStripeColor } from '../../utils/ChoreLevels.js'
 import { notInCompletionWindow } from '../../utils/Chores.jsx'
 import {
   getPriorityColor,
@@ -173,7 +175,8 @@ const CompactChoreCard = ({
           top: 0,
           bottom: 0,
           width: '3px',
-          backgroundColor: getPriorityColor(chore.priority),
+          backgroundColor:
+            levelStripeColor(chore) || getPriorityColor(chore.priority), // periodic task levels
           borderRadius: '16px',
         },
       }}
@@ -467,6 +470,7 @@ const CompactChoreCard = ({
         </Box>
 
         <ChoreStatusChip chore={chore} />
+        <ChoreLevelChip chore={chore} sx={{ alignSelf: 'flex-start' }} />
         {/* Line 2: Metadata */}
         <Box
           sx={{

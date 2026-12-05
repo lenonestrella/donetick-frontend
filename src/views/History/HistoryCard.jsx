@@ -12,6 +12,7 @@ import { Avatar, Box, Card, Chip, IconButton, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useTranslation } from 'react-i18next'
 
+import { HistoryLevelChip } from '../../components/ChoreLevelChip'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { TASK_COLOR } from '../../utils/Colors.jsx'
 import PendingBadge from '../components/PendingBadge'
@@ -228,6 +229,7 @@ const HistoryCard = ({
               {performer.displayName}
             </Chip>
           )}
+          <HistoryLevelChip level={historyEntry.level} />
           {metaTextParts.length > 0 && (
             <Typography level='body-xs' sx={{ color: 'text.tertiary' }}>
               {metaTextParts.join(' · ')}

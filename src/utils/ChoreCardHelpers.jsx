@@ -1,5 +1,6 @@
 import moment from 'moment'
 
+import { getChoreLevel, LEVEL_COLORS } from './ChoreLevels.js'
 import { DAYS, sortWeekdays } from './WeekdayUtils'
 const allMonths = [
   'January',
@@ -85,6 +86,8 @@ export const getDueDateChipText = (
  */
 export const getDueDateChipColor = (nextDueDate, chore) => {
   if (chore?.nextDueDate === null || nextDueDate === null) return 'neutral'
+  const level = getChoreLevel(chore) // periodic task levels: color by level, no 48h amber
+  if (level) return LEVEL_COLORS[level]
 
   const diff = moment(nextDueDate).diff(moment(), 'hours')
 

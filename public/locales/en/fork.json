@@ -5,5 +5,35 @@
       "sentTo": "Notifications will be sent to {{email}}, your account email.",
       "noEmail": "Your account has no email address, so Email notifications are not available."
     }
+  },
+  "levels": {
+    "name": {
+      "pre_due": "Pre-due",
+      "desirable": "Desirable",
+      "acceptable": "Acceptable",
+      "unacceptable": "Unacceptable"
+    },
+    "lower": {
+      "acceptable": "acceptable",
+      "unacceptable": "unacceptable"
+    },
+    "chip": {
+      "next": "{{level}} · {{next}} in {{duration}}",
+      "since": "{{level}} · {{duration}}"
+    },
+    "days": "{{count}}d",
+    "hours": "{{count}}h",
+    "editor": {
+      "title": "Tolerance levels",
+      "help": "Track how long it's been since the task was last done: desirable once it's due, then acceptable, then unacceptable. Late levels send reminders.",
+      "acceptableAfter": "Acceptable after day",
+      "unacceptableAfter": "Unacceptable after day",
+      "preview": "If completed today: desirable from {{desirable}}, acceptable from {{acceptable}}, unacceptable from {{unacceptable}}.",
+      "invalid": "Acceptable must come after day {{min}}, and unacceptable after acceptable.",
+      "rolling": "Tasks with tolerance levels always repeat from the completion date."
+    },
+    "detail": {
+      "from": "{{level}} {{date}}"
+    }
   }
 }

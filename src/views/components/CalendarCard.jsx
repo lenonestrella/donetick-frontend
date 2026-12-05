@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
+import { levelHexColor } from '../../utils/ChoreLevels.js'
 import { getPriorityColor, TASK_COLOR } from '../../utils/Colors'
 import CalendarMonthly from './CalendarMonthly'
 
@@ -265,7 +266,9 @@ const CalendarCard = ({ chores }) => {
                       top: 0,
                       bottom: 0,
                       width: '3px',
-                      backgroundColor: getPriorityColor(chore.priority),
+                      backgroundColor:
+                        levelHexColor(chore) ||
+                        getPriorityColor(chore.priority), // periodic task levels
                       borderRadius: '2px',
                     },
                   }}
