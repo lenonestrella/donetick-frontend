@@ -94,6 +94,8 @@ Section template:
   - `src/components/ChoreLevelChip.jsx`: `ChoreLevelChip` (list countdown chip), `ChoreLevelDetails` (detail
     page), `HistoryLevelChip`.
   - `src/views/ChoreEdit/ChoreLevelsSection.jsx`: switch, two day inputs, preview.
+  - `src/views/components/useQuickAddLevels.jsx`: the same section in the quick-add modal (state, validity,
+    request fields).
   - `public/locales/en/fork.json` (`levels.*`, English only).
   - Tests: `tests/chore-levels.test.mjs` (run as `node --test tests/*.test.mjs`), shared fixture
     `tests/fixtures/chore-levels-cases.json` (identical to the backend's
@@ -112,6 +114,11 @@ Section template:
     maps), `levels` + flat fields in the payload, forced `isRolling`, loader `setLevels(levelsFromChore(...))`,
     "from due date" radio disabled while levels are on, `<ChoreLevelsSection />` after the scheduling
     preferences box.
+  - `src/views/components/AddTaskModal.jsx`: an `eslint-disable max-lines` comment (the file was 1 line under
+    the cap), the import, `const levels = useQuickAddLevels(...)` after the `deadlineOffset` state,
+    `levels.reset()` in `resetFormFields`, `if (!levels.apply(chore)) return` before the reminders block in
+    `createChore`, `|| levels.invalid` on the Create button, and `{levels.section}` above
+    `<AdvancedOptionsSection>`.
   - `src/views/ChoreEdit/ChoreView.jsx`: `<ChoreLevelDetails />` after the Due chip.
   - `src/views/History/HistoryCard.jsx`: `<HistoryLevelChip level={historyEntry.level} />`.
   - `src/views/components/CalendarCard.jsx`, `CalendarDual.jsx`, `CalendarMonthly.jsx`:

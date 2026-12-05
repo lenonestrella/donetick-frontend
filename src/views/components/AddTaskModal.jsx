@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Periodic task levels pushed this past the limit; see useQuickAddLevels. */
 import {
   Add,
   AutoAwesome,
@@ -80,6 +81,7 @@ import { extractTaskFromImage } from './ScanToTask/useScanToTask'
 import ScrollableFieldRow from './ScrollableFieldRow'
 import SmartTaskTitleInput from './SmartTaskTitleInput'
 import SubTasks from './SubTask'
+import useQuickAddLevels from './useQuickAddLevels'
 import { buildChorePayload, parseVoiceTask } from './VoiceToTask/parseVoiceTask'
 import VoicePanel from './VoiceToTask/VoicePanel'
 
@@ -354,6 +356,7 @@ const TaskInput = ({
   const [hasDescription, setHasDescription] = useState(false)
   const [hasSubTasks, setHasSubTasks] = useState(false)
   const [deadlineOffset, setDeadlineOffset] = useState(-1)
+  const levels = useQuickAddLevels(frequency, () => setDeadlineOffset(-1))
   const [requireApproval, setRequireApproval] = useState(false)
   const [completionWindow, setCompletionWindow] = useState(-1)
   const [assignStrategy, setAssignStrategy] = useState('keep_last_assigned')
@@ -1339,6 +1342,7 @@ const TaskInput = ({
     setProjectId(lockedProjectId ?? getInitialProject())
     setSectionId(initialSectionId ?? null)
     setDeadlineOffset(-1)
+    levels.reset()
     setRequireApproval(false)
     setCompletionWindow(-1)
     setAssignStrategy('keep_last_assigned')
@@ -1460,6 +1464,7 @@ const TaskInput = ({
       // a due date lands with nextDueDate: null.
       chore.nextDueDate = new Date(dueDate).toISOString()
     }
+    if (!levels.apply(chore)) return // periodic task levels
     if (hasReminders && (frequency || dueDate)) {
       chore.notification = true
       chore.notificationMetadata = {
@@ -1822,7 +1827,9 @@ const TaskInput = ({
                   variant='solid'
                   color='primary'
                   loading={isAttachingScan}
-                  disabled={!taskTitle.trim() || isAttachingScan}
+                  disabled={
+                    !taskTitle.trim() || isAttachingScan || levels.invalid
+                  }
                   onClick={() => submitChore(continuousMode)}
                   sx={{
                     borderTopRightRadius: 0,
@@ -2230,6 +2237,8 @@ const TaskInput = ({
                 {morePickers}
               </ScrollableFieldRow>
             )}
+
+            {levels.section}
 
             <AdvancedOptionsSection
               open={
