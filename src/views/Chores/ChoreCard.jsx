@@ -24,6 +24,7 @@ import {
 } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
+import ChoreLevelChip from '../../components/ChoreLevelChip'
 import ExternalLinkChip from '../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
@@ -34,6 +35,7 @@ import {
   getDueDateChipText,
   getRecurrentChipText,
 } from '../../utils/ChoreCardHelpers.jsx'
+import { levelStripeColor } from '../../utils/ChoreLevels.js'
 import { notInCompletionWindow } from '../../utils/Chores.jsx'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors.jsx'
 import {
@@ -114,6 +116,7 @@ const ChoreCard = ({
   const showDescriptionLink =
     descriptionLink && descriptionLink.href !== titleLink?.href
 
+  const levelStripe = levelStripeColor(chore)
   return (
     <Box
       key={chore.id + '-box'}
@@ -134,6 +137,11 @@ const ChoreCard = ({
           {getDueDateChipText(chore.nextDueDate, chore, timeFormat)}
         </Chip>
       )}
+      <ChoreLevelChip
+        chore={chore}
+        size='md'
+        sx={{ position: 'relative', top: 10, zIndex: 3, ml: 0.4, left: 10 }}
+      />
 
       {!['once', 'no_repeat'].includes(chore.frequencyType) && (
         <Chip
@@ -185,6 +193,17 @@ const ChoreCard = ({
             backgroundColor: 'background.surface',
             border: '1px solid',
             borderColor: 'divider',
+            ...(levelStripe && {
+              '&::after': {
+                content: '""',
+                position: 'absolute',
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: 6,
+                bgcolor: levelStripe,
+              },
+            }), // periodic task levels
             cursor: isMultiSelectMode ? 'pointer' : 'default',
             '&:hover': {
               boxShadow: 'md',

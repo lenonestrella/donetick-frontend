@@ -79,6 +79,56 @@ Section template:
   channel with value `'100'`, change the backend and `EMAIL_TARGET_TYPE` together. If the flag is turned off
   while a user has Email saved, the Select shows empty until they pick another service (accepted).
 
+## Periodic task levels
+
+- **Purpose**: show and edit the backend's periodic task levels (pre-due → desirable → acceptable →
+  unacceptable) for repeating tasks. Requirements: backend `docs/plans/periodic-task-levels.md`; backend
+  `FORK.md` → Periodic task levels for the API and notifications.
+- **Flag**: none. The owner waived the fork rules for this feature. Tasks without
+  `acceptableAfterDays`/`unacceptableAfterDays` (every existing task, and every task on an older backend)
+  render exactly as upstream.
+- **Fork-owned files**:
+  - `src/utils/ChoreLevels.js`: the level math (anchor, boundaries, eligibility, validation, timezone-aware
+    calendar arithmetic with `Intl`, no new dependency), list grouping (`splitLevelGroups`), colors, and the
+    editor payload helpers. Twin of the backend's `internal/chore/model/levels.go`.
+  - `src/components/ChoreLevelChip.jsx`: `ChoreLevelChip` (list countdown chip), `ChoreLevelDetails` (detail
+    page), `HistoryLevelChip`.
+  - `src/views/ChoreEdit/ChoreLevelsSection.jsx`: switch, two day inputs, preview.
+  - `public/locales/en/fork.json` (`levels.*`, English only).
+  - Tests: `tests/chore-levels.test.mjs` (run as `node --test tests/*.test.mjs`), shared fixture
+    `tests/fixtures/chore-levels-cases.json` (identical to the backend's
+    `internal/chore/model/testdata/levels_cases.json`; change both), `e2e/tests/chore-levels.spec.js`.
+- **Upstream files touched**:
+  - `src/utils/ChoreCardHelpers.jsx`: `getDueDateChipColor` returns the level color first (no 48h amber for
+    tasks with levels).
+  - `src/utils/Chores.jsx`: default and due-date grouping put the Unacceptable/Acceptable/Desirable groups
+    (from `splitLevelGroups`) where Overdue is; tasks with levels leave the date groups while due.
+  - `src/views/Chores/ChoreCard.jsx`: `<ChoreLevelChip />` after the due chip, and a 6px left stripe
+    (`'&::after'`) in the level color.
+  - `src/views/Chores/CompactChoreCard.jsx`: the `::before` bar prefers `levelStripeColor(chore)` over
+    `getPriorityColor(...)`, so the level color replaces the priority color while the task is due;
+    `<ChoreLevelChip />` after `ChoreStatusChip`.
+  - `src/views/ChoreEdit/ChoreEdit.jsx`: `levels` state and validation (`errors.levels`, step and section
+    maps), `levels` + flat fields in the payload, forced `isRolling`, loader `setLevels(levelsFromChore(...))`,
+    "from due date" radio disabled while levels are on, `<ChoreLevelsSection />` after the scheduling
+    preferences box.
+  - `src/views/ChoreEdit/ChoreView.jsx`: `<ChoreLevelDetails />` after the Due chip.
+  - `src/views/History/HistoryCard.jsx`: `<HistoryLevelChip level={historyEntry.level} />`.
+  - `src/views/components/CalendarCard.jsx`, `CalendarDual.jsx`, `CalendarMonthly.jsx`:
+    `levelHexColor(chore) || getPriorityColor(...)` for the dot/border color.
+  - `src/views/Settings/NotificationSetting.jsx`: `level_change` and `unacceptable_daily` in `freeEvents` and a
+    `taskLevels` group. Its strings are in `public/locales/en/settings.json` (`notifications.taskLevels`,
+    `eventLevelChange*`, `eventUnacceptableDaily*`) because the screen builds its keys from that namespace;
+    Crowdin may flag them as new source strings.
+- **Merge notes**:
+  - `ChoreEdit.jsx` and `Chores.jsx` are the likeliest conflicts; re-apply the hooks above on upstream's code.
+  - If upstream changes how "repeat from completion" computes the next due date, update `ChoreLevels.js` and
+    the backend twin together and keep the shared fixture passing on both sides.
+  - If upstream adds its own left stripe or recolors due chips, the level color must still win for tasks with
+    levels.
+  - `e2e/tests/chore-edit.spec.js` "creates a chore, edits it after reload" is flaky on upstream code too
+    (editor reload overwrites the typed name); not caused by this feature.
+
 ## Claude guidance files
 
 - **Purpose**: instructions for Claude Code on working in this fork.

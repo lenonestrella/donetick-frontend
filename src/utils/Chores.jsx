@@ -1,5 +1,6 @@
 import moment from 'moment'
 
+import { splitLevelGroups } from './ChoreLevels.js'
 import { TASK_COLOR } from './Colors.jsx'
 
 export const priorityOrder = [1, 2, 3, 4, 0]
@@ -164,7 +165,8 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
         Overdue: [],
         Anytime: [],
       }
-      chores.forEach(chore => {
+      const { groups: levelGroups, rest: notInLevel } = splitLevelGroups(chores) // periodic task levels
+      notInLevel.forEach(chore => {
         if (chore.status === 1 || chore.status === 2) {
           groupRaw['Started'].push(chore)
         } else if (chore.status === 3) {
@@ -214,6 +216,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
           color: TASK_COLOR.LATE,
         })
       }
+      groups.push(...levelGroups)
       if (groupRaw['Overdue'].length > 0) {
         groups.push({
           name: 'Overdue',
@@ -267,9 +270,11 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
     }
 
     case 'due_date': {
+      var { groups: dueLevelGroups, rest: dueNotInLevel } =
+        splitLevelGroups(chores) // periodic task levels
       var { anytime: dueAnytime, dateGroups: dueDateGroups } =
-        buildActualDateGroups(chores)
-      groups = [...dueDateGroups]
+        buildActualDateGroups(dueNotInLevel)
+      groups = [...dueLevelGroups, ...dueDateGroups]
       if (dueAnytime.length > 0) {
         groups.push({
           name: 'Anytime',

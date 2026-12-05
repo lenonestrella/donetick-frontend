@@ -1,6 +1,7 @@
 import Calendar from 'react-calendar'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
+import { levelHexColor } from '../../utils/ChoreLevels.js'
 import { getPriorityColor } from '../../utils/Colors'
 import styles from './Calendar.module.css'
 const CalendarMonthly = ({ chores, onDateChange }) => {
@@ -31,7 +32,9 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
             <span
               className={styles.dotWithLine}
               style={{
-                backgroundColor: getPriorityColor(dayChores[0].priority),
+                backgroundColor:
+                  levelHexColor(dayChores[0]) ||
+                  getPriorityColor(dayChores[0].priority), // periodic task levels
               }}
             ></span>
           </div>
@@ -46,7 +49,8 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
                 key={index}
                 className={styles.dot}
                 style={{
-                  backgroundColor: getPriorityColor(chore.priority),
+                  backgroundColor:
+                    levelHexColor(chore) || getPriorityColor(chore.priority), // periodic task levels
                 }}
               ></span>
             )

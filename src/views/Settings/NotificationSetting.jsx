@@ -72,6 +72,8 @@ const freeEvents = new Set([
   'on_assignment',
   'on_pending_approval',
   'on_redemption_request',
+  'level_change',
+  'unacceptable_daily',
 ])
 const profiles = {
   balanced: 'profileBalanced',
@@ -94,6 +96,14 @@ const eventGroups = [
       // Only ever gates after-due reminders the user added to a task directly
       // (the backend has no standalone recurring overdue job) -- any priority.
       ['overdue_followup', 'eventOverdueFollowup'],
+    ],
+  },
+  {
+    // Periodic task levels: only tasks with tolerance levels send these.
+    label: 'taskLevels',
+    events: [
+      ['level_change', 'eventLevelChange'],
+      ['unacceptable_daily', 'eventUnacceptableDaily'],
     ],
   },
   {

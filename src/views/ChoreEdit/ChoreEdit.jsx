@@ -89,6 +89,13 @@ import {
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
 import { useNotification } from '../../service/NotificationProvider'
 import { canEditChore } from '../../utils/ChoreAccess'
+import {
+  isLevelsEligible,
+  levelsFromChore,
+  levelsMaxIntervalDays,
+  levelsPayload,
+  validLevels,
+} from '../../utils/ChoreLevels.js'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors.jsx'
 import { sanitizeRemindersForPlan } from '../../utils/entitlements'
 import {
@@ -126,6 +133,7 @@ import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import LabelModal from '../Modals/Inputs/LabelModal'
 import { useProjects } from '../Projects/ProjectQueries'
 import { ProjectAccessIcon } from '../Projects/ProjectVisibilityField'
+import ChoreLevelsSection from './ChoreLevelsSection'
 import CompletionActionsSection from './CompletionActionsSection'
 import EditorSection from './EditorSection'
 import RepeatSection from './RepeatSection'
@@ -213,6 +221,7 @@ const ChoreEdit = () => {
   const [notificationMetadata, setNotificationMetadata] = useState({})
 
   const [isRolling, setIsRolling] = useState(false)
+  const [levels, setLevels] = useState(null) // periodic task levels
   const isNotificable = (notificationMetadata?.templates?.length ?? 0) > 0
   const [isActive, setIsActive] = useState(true)
   const [updatedBy, setUpdatedBy] = useState(0)
@@ -392,6 +401,7 @@ const ChoreEdit = () => {
     frequency: 'schedule',
     dueDate: 'schedule',
     thingTrigger: 'schedule',
+    levels: 'schedule',
     completionActions: 'actions',
   }
   const focusError = key => {
@@ -404,6 +414,7 @@ const ChoreEdit = () => {
         frequency: 1,
         dueDate: 1,
         thingTrigger: 1,
+        levels: 1,
         completionActions: 3,
       }[key] ?? 3
     if (!singlePageEditor) setWizardStep(step)
@@ -500,6 +511,25 @@ const ChoreEdit = () => {
         errors.dueDate = t('choreEdit.errDueDateRequired')
       }
     }
+    if (
+      levels &&
+      isLevelsEligible(frequencyType, frequencyMetadata?.unit) &&
+      !validLevels(
+        frequencyType,
+        frequency,
+        frequencyMetadata?.unit,
+        levels.acceptableAfterDays,
+        levels.unacceptableAfterDays,
+      )
+    ) {
+      errors.levels = t('fork:levels.editor.invalid', {
+        min: levelsMaxIntervalDays(
+          frequencyType,
+          frequency,
+          frequencyMetadata?.unit,
+        ),
+      })
+    }
     if (frequencyType === 'trigger') {
       if (!isThingValid) {
         errors.thingTrigger = t('choreEdit.errThingTrigger')
@@ -513,7 +543,7 @@ const ChoreEdit = () => {
     if (step !== null) {
       const fields = [
         ['name', 'description'],
-        ['frequency', 'dueDate', 'thingTrigger'],
+        ['frequency', 'dueDate', 'thingTrigger', 'levels'],
         ['assignees', 'assignedTo'],
       ][step]
       if (fields)
@@ -645,6 +675,11 @@ const ChoreEdit = () => {
       notificationMetadata?.templates,
       isPlusAccount(userProfile),
     )
+    const levelsSent = levelsPayload(
+      levels,
+      frequencyType,
+      frequencyMetadata?.unit,
+    )
     const chore = {
       id: Number(newChoreId),
       name: name,
@@ -657,7 +692,11 @@ const ChoreEdit = () => {
       frequencyMetadata: frequencyMetadata,
       assignedTo: assignedToValue,
       assignStrategy: assignStrategyValue,
-      isRolling: isRolling,
+      isRolling: isRolling || levelsSent.acceptableAfterDays !== null,
+      // Periodic task levels: the server reads levels; the flat copies keep a
+      // queued offline edit showing the right level until it syncs.
+      levels: levelsSent,
+      ...levelsSent,
       isActive: isActive,
       notification: isNotificable && planReminders.length > 0,
       labels: labels.map(l => l.name),
@@ -893,6 +932,7 @@ const ChoreEdit = () => {
           : DEFAULT_ASSIGN_STRATEGY,
       )
       setIsRolling(data.res.isRolling)
+      setLevels(levelsFromChore(data.res))
       setIsActive(data.res.isActive)
       setSubTasks(data.res.subTasks ? data.res.subTasks : [])
       setProjectId(data.res.projectId || 'default')
@@ -1618,6 +1658,13 @@ const ChoreEdit = () => {
                       <Radio
                         overlay
                         checked={!isRolling}
+                        disabled={
+                          levels !== null &&
+                          isLevelsEligible(
+                            frequencyType,
+                            frequencyMetadata?.unit,
+                          )
+                        }
                         onClick={() => setIsRolling(false)}
                         label={t('choreEdit.rescheduleFromDue')}
                       />
@@ -1642,6 +1689,18 @@ const ChoreEdit = () => {
                   </RadioGroup>
                 </Box>
               )}
+              <ChoreLevelsSection
+                frequencyType={frequencyType}
+                frequency={frequency}
+                frequencyMetadata={frequencyMetadata}
+                levels={levels}
+                onChange={setLevels}
+                onEnable={() => {
+                  setIsRolling(true)
+                  setDeadlineOffset(-1)
+                }}
+                error={errors.levels}
+              />
             </EditorSection>
 
             <EditorSection

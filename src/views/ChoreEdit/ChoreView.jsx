@@ -38,6 +38,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
+import { ChoreLevelDetails } from '../../components/ChoreLevelChip'
 import EmptyState from '../../components/common/EmptyState'
 import ExternalLinkChip from '../../components/common/ExternalLinkChip'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
@@ -879,6 +880,7 @@ const ChoreView = () => {
               ? `${t('choreView.due')} ${fmt.dateTime(chore.nextDueDate)}`
               : t('choreView.na')}
           </Chip>
+          <ChoreLevelDetails chore={chore} />
           {externalLinks.map(item => (
             <ExternalLinkChip
               key={item.href}

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
+import { levelHexColor } from '../../utils/ChoreLevels.js'
 import { getPriorityColor, TASK_COLOR } from '../../utils/Colors'
 import styles from './CalendarDual.module.css'
 
@@ -72,7 +73,9 @@ const CalendarDual = ({ chores, onDateChange }) => {
             <span
               className={styles.dotWithLine}
               style={{
-                backgroundColor: getPriorityColor(dayChores[0].priority),
+                backgroundColor:
+                  levelHexColor(dayChores[0]) ||
+                  getPriorityColor(dayChores[0].priority), // periodic task levels
               }}
             ></span>
           </div>
@@ -87,7 +90,8 @@ const CalendarDual = ({ chores, onDateChange }) => {
                 key={index}
                 className={styles.dot}
                 style={{
-                  backgroundColor: getPriorityColor(chore.priority),
+                  backgroundColor:
+                    levelHexColor(chore) || getPriorityColor(chore.priority), // periodic task levels
                 }}
               ></span>
             )
