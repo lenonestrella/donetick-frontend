@@ -57,6 +57,46 @@ test.describe('Periodic task levels', () => {
     expect(created.isRolling).toBe(true)
   })
 
+  test('turns levels on in the quick-add modal', async ({ page }) => {
+    const choreName = `E2E Quick Levels ${Date.now()}`
+    await page.goto('/chores')
+    await page.getByTestId('open-add-task-modal').click()
+    const dialog = page.getByRole('dialog', { name: 'Create new task' })
+    await dialog.locator('textarea').fill(choreName)
+
+    // Hidden until the task repeats on an eligible schedule
+    await expect(dialog.getByLabel('Tolerance levels')).toHaveCount(0)
+    await dialog.getByRole('button', { name: 'Repeat', exact: true }).click()
+    const repeatDialog = page.getByRole('dialog', { name: 'Repeat Schedule' })
+    await repeatDialog
+      .getByRole('checkbox', { name: 'Weekly', exact: true })
+      .click()
+    await repeatDialog
+      .getByRole('button', { name: 'Apply', exact: true })
+      .click()
+
+    await dialog.getByLabel('Tolerance levels').check()
+    await expect(dialog.getByText('If completed today:')).toBeVisible()
+
+    // Invalid thresholds block creation
+    const create = dialog.getByRole('button', { name: 'Create', exact: true })
+    const acceptable = dialog.locator('input[type=number]').first()
+    await acceptable.fill('3')
+    await expect(create).toBeDisabled()
+    await acceptable.fill('14')
+
+    await create.click()
+    await expect(dialog).toBeHidden()
+
+    const { res: chores } = await api(page, '/chores/')
+    const created = chores.find(c => c.name === choreName)
+    expect(created).toBeDefined()
+    expect(created.frequencyType).toBe('weekly')
+    expect(created.acceptableAfterDays).toBe(14)
+    expect(created.unacceptableAfterDays).toBe(30)
+    expect(created.isRolling).toBe(true)
+  })
+
   test('groups and labels tasks by level, and records the level in history', async ({
     page,
   }) => {
